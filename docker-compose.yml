@@ -1,0 +1,37 @@
+# ใช้กับ Coolify (Docker Compose) หรือรันเองด้วย: docker compose up -d --build
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: opd_wait
+      POSTGRES_USER: opd_app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?ตั้ง POSTGRES_PASSWORD}
+      TZ: Asia/Bangkok
+      PGTZ: Asia/Bangkok
+    volumes:
+      - opd_pgdata:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U opd_app -d opd_wait"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    # ไม่เปิดพอร์ตฐานข้อมูลออกนอกเครื่อง
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://opd_app:${POSTGRES_PASSWORD}@db:5432/opd_wait
+      CRON_SECRET: ${CRON_SECRET:?ตั้ง CRON_SECRET}
+      MAX_BATCH_ROWS: ${MAX_BATCH_ROWS:-5000}
+      TZ: Asia/Bangkok
+    ports:
+      - "3000:3000"
+
+volumes:
+  opd_pgdata:
