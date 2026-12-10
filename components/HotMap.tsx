@@ -20,6 +20,23 @@ function color(v: number, max: number) {
 const SEG_COLORS = ['#c9d6e2', '#4fb3e8', '#ff7a1a', '#1d5d8c'];
 const ORDER = Object.fromEntries(CLINICS.map((c, i) => [c.code, i]));
 
+const ICON_PATHS = ['M4 20v-3a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v3 M12 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8','M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20 M12 6v6l4 2','M3 12h4l3-7 4 14 3-7h4','M3 22V6h18v16 M9 22v-5h6v5 M9 10h6 M12 7v6'];
+function ServiceIcon({ index }: { index: number }) {
+  return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={ICON_PATHS[index]} /></svg>;
+}
+function HeroArt() {
+  return <svg className="hero-art" viewBox="0 0 280 180" role="img" aria-label="ภาพประกอบโรงพยาบาลและการติดตามระยะเวลารอคอย">
+    <rect x="12" y="10" width="256" height="160" rx="28" fill="#ffffff" opacity=".12"/>
+    <rect x="45" y="48" width="126" height="104" rx="12" fill="#e8fffa"/>
+    <rect x="85" y="28" width="46" height="42" rx="9" fill="#b8eee4"/>
+    <path d="M108 37v24m-12-12h24" stroke="#087e83" strokeWidth="8" strokeLinecap="round"/>
+    {[62,100,138].map(x=><rect key={x} x={x} y="82" width="18" height="22" rx="4" fill="#65bfc4"/>)}
+    <rect x="92" y="120" width="32" height="32" rx="5" fill="#087e83"/>
+    <circle cx="204" cy="91" r="45" fill="#fff" stroke="#a7e8df" strokeWidth="7"/>
+    <path d="M204 64v27l19 12" fill="none" stroke="#075e67" strokeWidth="6" strokeLinecap="round"/>
+    <path d="M178 150h12l8-13 10 21 9-8h24" fill="none" stroke="#a7e8df" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
+  </svg>;
+}
 export default function HotMap() {
   const hospitals = useHospitals();
   const [f, setF] = useState(() => ({ ...defaultRange(30), hcode: '', end: 'doc', metric: 'med' }));
@@ -62,7 +79,7 @@ export default function HotMap() {
     <>
       <header className="band head">
         <div className="wrap">
-          <p className="small" style={{ marginBottom: 6 }}>
+          <div className="hero-copy"><div><p className="small" style={{ marginBottom: 6 }}>
             ศูนย์ข้อมูลระยะเวลารอคอย OPD · เขตสุขภาพที่ 10 {f.hcode ? '· ' + hosName(f.hcode) : '· ทุกโรงพยาบาล'}
           </p>
           <h1>
@@ -74,17 +91,20 @@ export default function HotMap() {
           <p>
             นับจากเวลานัด (ถ้ามาก่อนนัด) หรือเวลาเปิดบัตร ถึง{f.end === 'doc' ? 'เริ่มพบแพทย์' : 'ออกจาก OPD'} · {data?.from} ถึง {data?.to}
           </p>
-          <div className="kpis">
-            <div className="kpi"><b>{(k?.n ?? 0).toLocaleString()}</b><span>visit ที่นำมาคำนวณ</span></div>
-            <div className="kpi"><b>{k?.median_min != null ? Math.round(k.median_min) + ' นาที' : '–'}</b><span>มัธยฐานเวลารอรวม</span></div>
-            <div className="kpi hot"><b>{(k?.over120 ?? 0).toLocaleString()}</b><span>ราย รอเกิน 120 นาที</span></div>
-            <div className="kpi"><b>{k?.hospitals ?? 0} แห่ง</b><span>โรงพยาบาลที่มีข้อมูล</span></div>
+          </div><HeroArt /></div><div className="kpis">
+            <div className="kpi"><ServiceIcon index={0} /><b>{(k?.n ?? 0).toLocaleString()}</b><span>visit ที่นำมาคำนวณ</span></div>
+            <div className="kpi"><ServiceIcon index={1} /><b>{k?.median_min != null ? Math.round(k.median_min) + ' นาที' : '–'}</b><span>มัธยฐานเวลารอรวม</span></div>
+            <div className="kpi hot"><ServiceIcon index={2} /><b>{(k?.over120 ?? 0).toLocaleString()}</b><span>ราย รอเกิน 120 นาที</span></div>
+            <div className="kpi"><ServiceIcon index={3} /><b>{k?.hospitals ?? 0} แห่ง</b><span>โรงพยาบาลที่มีข้อมูล</span></div>
           </div>
         </div>
       </header>
 
       <section className="band">
         <div className="wrap">
+          <div className="journey" aria-label="ขั้นตอนการวิเคราะห์เวลารอ">
+            {['มาก่อนนัด','รอซักประวัติ','รอพบแพทย์','พบแพทย์ถึงออกจาก OPD'].map((label,i)=><div className="journey-step" key={label}><ServiceIcon index={i}/><div><small>ช่วงที่ {i+1}</small><strong>{label}</strong></div></div>)}
+          </div>
           <div className="bar">
             <label>โรงพยาบาล
               <select value={f.hcode} onChange={(e) => set('hcode', e.target.value)}>
