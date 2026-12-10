@@ -1,7 +1,7 @@
 # ใช้กับ Coolify (Docker Compose) หรือรันเองด้วย: docker compose up -d --build
 services:
   db:
-    image: postgres:16-alpine
+    image: mirror.gcr.io/library/postgres:16-alpine
     restart: unless-stopped
     environment:
       POSTGRES_DB: opd_wait

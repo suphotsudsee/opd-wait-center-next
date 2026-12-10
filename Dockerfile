@@ -1,5 +1,5 @@
 # ---- build ----
-FROM node:22-alpine AS build
+FROM mirror.gcr.io/library/node:22-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
@@ -7,7 +7,7 @@ COPY . .
 RUN npm run build
 
 # ---- run ----
-FROM node:22-alpine AS run
+FROM mirror.gcr.io/library/node:22-alpine AS run
 WORKDIR /app
 ENV NODE_ENV=production TZ=Asia/Bangkok PORT=3000 HOSTNAME=0.0.0.0
 RUN apk add --no-cache tzdata && addgroup -S app && adduser -S app -G app
