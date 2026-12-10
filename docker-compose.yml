@@ -30,8 +30,10 @@ services:
       CRON_SECRET: ${CRON_SECRET:?ตั้ง CRON_SECRET}
       MAX_BATCH_ROWS: ${MAX_BATCH_ROWS:-5000}
       TZ: Asia/Bangkok
-    ports:
-      - "3000:3000"
+    # ไม่ผูกพอร์ตกับเครื่อง ให้ Traefik ของ Coolify ส่งต่อเข้าพอร์ต 3000 เอง
+    # ใน Coolify ตั้ง Domain ของ service app เป็น https://<โดเมน>:3000
+    expose:
+      - "3000"
 
 volumes:
   opd_pgdata:

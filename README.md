@@ -43,7 +43,7 @@ npm run dev                     # http://localhost:3000
 2. ตั้ง Environment Variables
    - `POSTGRES_PASSWORD` รหัสผ่านฐานข้อมูล (สุ่มยาว ๆ)
    - `CRON_SECRET` อย่างน้อย 16 ตัวอักษร
-3. ตั้งโดเมนให้ service `app` พอร์ต 3000 Coolify จะออกใบรับรอง HTTPS ให้เอง
+3. ตั้ง Domain ของ service `app` เป็น `https://<โดเมน>:3000` (ใส่ `:3000` เพื่อบอกพอร์ตภายใน) Coolify จะออกใบรับรอง HTTPS ให้เอง
 4. Deploy ครั้งแรก PostgreSQL จะรัน `db/schema.sql` ให้อัตโนมัติ
 5. ตั้ง **Scheduled Task** ของ service `app` เวลา `0 23 * * *` ให้รันคำสั่ง
 
