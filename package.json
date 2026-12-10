@@ -9,7 +9,8 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "send-csv": "node scripts/send-csv.mjs",
-    "add-hospital": "node scripts/add-hospital.mjs"
+    "add-hospital": "node scripts/add-hospital.mjs",
+    "migrate": "node scripts/migrate.mjs"
   },
   "dependencies": {
     "next": "16.5.1",

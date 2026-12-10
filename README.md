@@ -30,7 +30,7 @@ sample/             CSV ตัวอย่าง (ข้อมูลจำลอ
 
 ```bash
 createdb opd_wait
-psql -d opd_wait -f db/schema.sql
+DATABASE_URL=postgres://... npm run migrate   # หรือ psql -d opd_wait -f db/schema.sql
 
 cp .env.example .env.local      # แก้ DATABASE_URL และ CRON_SECRET
 npm install
@@ -44,7 +44,7 @@ npm run dev                     # http://localhost:3000
    - `POSTGRES_PASSWORD` รหัสผ่านฐานข้อมูล (สุ่มยาว ๆ)
    - `CRON_SECRET` อย่างน้อย 16 ตัวอักษร
 3. ตั้ง Domain ของ service `app` เป็น `https://<โดเมน>:3000` (ใส่ `:3000` เพื่อบอกพอร์ตภายใน) Coolify จะออกใบรับรอง HTTPS ให้เอง
-4. Deploy ครั้งแรก PostgreSQL จะรัน `db/schema.sql` ให้อัตโนมัติ
+4. Deploy — ทุกครั้งที่ service `app` เริ่มทำงาน จะรัน `scripts/migrate.mjs` สร้าง/อัปเดตตารางจาก `db/schema.sql` ให้เอง (รันซ้ำได้)
 5. ตั้ง **Scheduled Task** ของ service `app` เวลา `0 23 * * *` ให้รันคำสั่ง
 
    ```bash

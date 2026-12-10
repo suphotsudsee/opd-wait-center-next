@@ -11,7 +11,7 @@ services:
       PGTZ: Asia/Bangkok
     volumes:
       - opd_pgdata:/var/lib/postgresql/data
-      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    # ตาราง/ฟังก์ชันถูกสร้างโดย service app (scripts/migrate.mjs) ทุกครั้งที่เริ่มทำงาน
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U opd_app -d opd_wait"]
       interval: 10s
