@@ -1,3 +1,6 @@
+import { BookOpen, Braces, CodeXml, FileSpreadsheet, ListTree, Terminal } from 'lucide-react';
+import { PageHeading } from '@/components/Ui';
+
 export const metadata = { title: 'API · OPD Wait Center' };
 
 const ENDPOINTS: [string, string, string, string][] = [
@@ -46,35 +49,46 @@ const RES_EX = `200  ผ่านทุกแถว
 
 export default function Page() {
   return (
-    <section className="band">
-      <div className="wrap" style={{ maxWidth: 980 }}>
-        <h1>API รับข้อมูลจากโรงพยาบาล</h1>
-        <p style={{ maxWidth: '70ch' }}>
-          แต่ละ รพ. ได้ API key ของตัวเองจากส่วนกลาง ส่งทุกวันหลัง 20:00 น. ย้อนหลัง 3 วัน ส่งซ้ำได้โดยไม่เกิดข้อมูลซ้ำ
-          รายละเอียดฟิลด์ดูใน Data Dictionary หรือ <a href="/api/v1/ref/clinics">รหัสคลินิกกลาง</a>
-        </p>
-        <h2>Endpoint</h2>
+    <div className="docs">
+      <PageHeading icon={BookOpen} title="คู่มือ API สำหรับโรงพยาบาล">
+        ใช้ API key ที่ได้รับจากส่วนกลาง ส่งข้อมูลย้อนหลัง 3 วัน หลัง 20:00 น. ของทุกวัน ส่งซ้ำได้โดยไม่เกิดรายการซ้ำ
+      </PageHeading>
+      <div className="doc-links">
+        <a href="#endpoints">Endpoints</a><a href="#json">ส่ง JSON</a><a href="#csv">ส่ง CSV</a>
+        <a href="#response">ผลตอบกลับ</a><a href="#script">ส่งอัตโนมัติ</a>
+        <a href="/api/v1/ref/clinics">รหัสคลินิกกลาง</a>
+      </div>
+      <section id="endpoints" className="panel">
+        <h2><ListTree />Endpoints</h2>
         <table className="stack">
           <thead><tr><th>Method</th><th>Path</th><th>ยืนยันตัวตน</th><th>ใช้ทำอะไร</th></tr></thead>
           <tbody>
             {ENDPOINTS.map(([m, p, a, d]) => (
-              <tr key={p}><td><code>{m}</code></td><td><code>{p}</code></td><td>{a}</td><td>{d}</td></tr>
+              <tr key={p}><td><code className={'method ' + m}>{m}</code></td><td><code>{p}</code></td><td>{a}</td><td>{d}</td></tr>
             ))}
           </tbody>
         </table>
-        <h2 style={{ marginTop: 28 }}>ส่งเป็น JSON</h2>
+        </section>
+      <section className="panel" id="json">
+        <h2><Braces />ส่งเป็น JSON</h2>
         <pre>{JSON_EX}</pre>
-        <h2>ส่งไฟล์ CSV ตรง ๆ</h2>
+        </section>
+      <section className="panel" id="csv">
+        <h2><FileSpreadsheet />ส่งไฟล์ CSV</h2>
         <pre>{CSV_EX}</pre>
-        <h2>ผลตอบกลับ</h2>
+        </section>
+      <section className="panel" id="response">
+        <h2><CodeXml />ผลตอบกลับ</h2>
         <pre>{RES_EX}</pre>
-        <h2>สคริปต์ส่งอัตโนมัติ</h2>
+        </section>
+      <section className="panel" id="script">
+        <h2><Terminal />สคริปต์ส่งอัตโนมัติ</h2>
         <p>
           ใช้ <code>scripts/send-csv.mjs</code> ในโปรเจกต์นี้ แบ่งไฟล์เป็นชุดละ 5,000 แถวและส่งให้เอง ตั้งเป็น cron ของเครื่องที่ รพ. ได้
         </p>
         <pre>{`node scripts/send-csv.mjs --url https://<โดเมน> --hcode 99002 --key <API key> \\
   --type visit --file opd_visit_2026-12-08.csv`}</pre>
-      </div>
-    </section>
+      </section>
+    </div>
   );
 }

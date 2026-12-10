@@ -1,5 +1,7 @@
 'use client';
 import { useState } from 'react';
+import { Building2, FileSpreadsheet, FileCheck2, Upload, Send, ClipboardPaste } from 'lucide-react';
+import { PageHeading } from './Ui';
 import PasswordInput from './PasswordInput';
 import { bannedColumns, parseCSV, validateBatch, type Row, type RowError } from '@/lib/validate';
 
@@ -82,29 +84,28 @@ export default function Uploader() {
 
   async function copyTemplate() {
     setText(TEMPLATE[kind]);
+    setResult(null);
     try { await navigator.clipboard.writeText(TEMPLATE[kind]); } catch { /* ไม่มีสิทธิ์ clipboard ก็ไม่เป็นไร */ }
     setCheck(null);
   }
 
   return (
-    <section className="band">
-      <div className="wrap" style={{ maxWidth: 980 }}>
-        <h1>ส่งข้อมูลเข้าส่วนกลาง</h1>
-        <p style={{ maxWidth: '70ch' }}>
-          เลือกไฟล์ CSV ตามมาตรฐาน ระบบจะตรวจทุกแถวในเบราว์เซอร์ก่อน แล้วส่งผ่าน API ชุดละไม่เกิน {BATCH.toLocaleString()} แถว
-          ส่งซ้ำได้ ระบบจะอัปเดตแถวเดิมตาม visit_id
-        </p>
-
-        <form onSubmit={send} className="panel" style={{ display: 'grid', gap: 14 }}>
-          <div className="bar" style={{ margin: 0 }}>
+    <div className="narrow">
+      <PageHeading icon={Upload} title="ส่งข้อมูลเข้าส่วนกลาง">
+        ส่งไฟล์ CSV ผ่าน API ครั้งละไม่เกิน {BATCH.toLocaleString()} แถว ระบบจะอัปเดตรายการเดิมเมื่อส่งซ้ำ
+      </PageHeading>
+      <form onSubmit={send} className="upload">
+        <section className="panel">
+          <h2><Building2 />ข้อมูลโรงพยาบาล</h2>
+          <div className="credentials">
             <label>ชนิดข้อมูล
               <select value={kind} onChange={(e) => { setKind(e.target.value as 'visit' | 'slot'); setCheck(null); setResult(null); }}>
                 <option value="visit">opd_visit (รายครั้ง)</option>
                 <option value="slot">clinic_slot (สล็อตนัด)</option>
               </select>
             </label>
-            <label>hcode
-              <input type="text" inputMode="numeric" maxLength={5} value={hcode} onChange={(e) => setHcode(e.target.value.trim())} style={{ width: 110 }} />
+            <label>รหัสโรงพยาบาล (hcode)
+              <input type="text" inputMode="numeric" maxLength={5} value={hcode} onChange={(e) => { setHcode(e.target.value.trim()); setCheck(null); setResult(null); }} placeholder="ตัวเลข 5 หลัก" />
             </label>
             <label>ระบบ HIS (ไม่บังคับ)
               <select value={his} onChange={(e) => setHis(e.target.value)}>
@@ -112,26 +113,29 @@ export default function Uploader() {
                 {['HOSxP', 'HOSxP XE', 'Smart HI', 'HomeC', 'HIMPRO', 'MBase'].map((h) => <option key={h}>{h}</option>)}
               </select>
             </label>
+            <PasswordInput label="API key" value={apiKey} onChange={setApiKey} resetSignal={reset} placeholder="ระบุ API key ของโรงพยาบาล" />
           </div>
-          <div style={{ maxWidth: 420 }}>
-            <PasswordInput label="API key" value={apiKey} onChange={setApiKey} resetSignal={reset} />
-          </div>
-          <div className="bar" style={{ margin: 0 }}>
+        </section>
+        <section className="panel">
+          <h2><FileSpreadsheet />ไฟล์ข้อมูล</h2>
+          <p className="note">เลือกไฟล์หรือวางข้อมูลด้านล่าง โดยลบคอลัมน์ที่ระบุตัวผู้ป่วย เช่น HN, CID และชื่อ ก่อนส่ง</p>
+          <div className="file-row">
             <label>ไฟล์ CSV<input type="file" accept=".csv,text/csv" onChange={(e) => onFile(e.target.files?.[0])} /></label>
-            <button type="button" onClick={copyTemplate}>ใส่เทมเพลต</button>
+            <button type="button" onClick={copyTemplate}><ClipboardPaste size={17} />ใส่เทมเพลต</button>
           </div>
-          <textarea value={text} onChange={(e) => { setText(e.target.value); setCheck(null); }} spellCheck={false}
+          <textarea value={text} onChange={(e) => { setText(e.target.value); setCheck(null); setResult(null); }} spellCheck={false}
             placeholder="หรือวางข้อความ CSV ที่นี่ (บรรทัดแรกเป็นหัวคอลัมน์)" aria-label="ข้อความ CSV" />
-          <div className="bar" style={{ margin: 0 }}>
-            <button type="button" onClick={() => runCheck()} disabled={!text.trim()}>ตรวจก่อนส่ง</button>
-            <button type="submit" className="primary" disabled={!!busy || !text.trim()}>ส่งเข้าระบบ</button>
+          <div className="actions">
+            <button type="button" onClick={() => runCheck()} disabled={!text.trim()}><FileCheck2 size={18} />ตรวจก่อนส่ง</button>
+            <button type="submit" className="primary" disabled={!!busy || !text.trim()}><Send size={17} />ส่งเข้าระบบ</button>
             {busy && <span className="mut" aria-live="polite">{busy}</span>}
           </div>
           {formErr && <p className="err" role="alert" style={{ margin: 0 }}>{formErr}</p>}
-        </form>
+        </section>
+      </form>
 
         {check && (
-          <div style={{ marginTop: 20 }}>
+          <div className="panel" aria-live="polite">
             <h2>ผลตรวจในเบราว์เซอร์</h2>
             {check.banned.length > 0 && <p className="err">พบคอลัมน์ข้อมูลส่วนบุคคล {check.banned.join(', ')} — ระบบจะปฏิเสธทั้งไฟล์</p>}
             <p><span className="ok">ผ่าน {check.ok.toLocaleString()} แถว</span> · <span className={check.errors.length ? 'err' : 'mut'}>ไม่ผ่าน {check.errors.length.toLocaleString()} แถว</span></p>
@@ -140,7 +144,7 @@ export default function Uploader() {
         )}
 
         {result && (
-          <div style={{ marginTop: 20 }}>
+          <div className="panel" aria-live="polite">
             <h2>ผลการส่ง</h2>
             {result.fatal ? <p className="err" role="alert">{result.fatal}</p> : (
               <p>
@@ -151,8 +155,7 @@ export default function Uploader() {
             <Errors errors={result.errors} />
           </div>
         )}
-      </div>
-    </section>
+    </div>
   );
 }
 
